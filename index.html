@@ -19,38 +19,11 @@
     
     <div id="map"></div>
 
-    <!-- Desktop Profile Button -->
-    <button id="desktop-profile-btn" class="desktop-profile-btn" title="Профиль">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-            <circle cx="12" cy="7" r="4"/>
-        </svg>
-    </button>
-
-    <!-- Profile Panel -->
-    <div class="profile-panel" id="profile-panel">
-        <div class="profile-panel-content">
-            <div class="profile-user-info">
-                <div class="profile-avatar">
-                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                        <circle cx="12" cy="7" r="4"/>
-                    </svg>
-                </div>
-                <div class="profile-user-details">
-                    <div class="profile-username" id="profile-username">Пользователь</div>
-                    <div class="profile-role" id="profile-role">Роль</div>
-                </div>
-            </div>
-            <button id="profile-logout-btn" class="profile-logout-btn">Выйти</button>
-        </div>
-    </div>
-
     <div class="mobile-top-panel" id="mobile-top-panel">
         <div class="mobile-panel-title">World of Orasca</div>
         <div class="mobile-panel-actions">
-            <!-- DM Tools Mobile Button (shown only for DM users via JS) -->
-            <button id="mobile-dm-tools-btn" class="mobile-dm-tools-btn" title="DM Инструменты" data-dm-only="true">
+            <!-- DM Tools Mobile Button (hidden until DM tools are reworked) -->
+            <button id="mobile-dm-tools-btn" class="mobile-dm-tools-btn" title="DM Инструменты" style="display:none">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
                     <circle cx="12" cy="10" r="3"/>
@@ -77,13 +50,6 @@
                     <line x1="1" y1="12" x2="4.5" y2="12"/>
                     <line x1="19.5" y1="12" x2="23" y2="12"/>
                     <circle cx="12" cy="12" r="12" stroke="none" fill="rgba(26, 127, 127, 0.1)" opacity="0"/>
-                </svg>
-            </button>
-            <!-- Mobile Profile Button -->
-            <button id="mobile-profile-btn" class="mobile-profile-btn" title="Профиль">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                    <circle cx="12" cy="7" r="4"/>
                 </svg>
             </button>
         </div>

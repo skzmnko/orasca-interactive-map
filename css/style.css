@@ -18,7 +18,6 @@
 @import url('components/scrollbars.css');
 
 /* 4. Auth */
-@import url('auth/login.css');
 
 /* 5. Responsive (always last) */
 @import url('responsive/media-queries.css');

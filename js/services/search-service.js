@@ -1,7 +1,6 @@
 import DataService from './data-service.js';
 import MapService from './map-service.js';
 import LayerService from './layer-service.js';
-import AuthService from './auth-service.js';
 import { typeTranslations } from '../core/constants.js';
 
 class SearchService {
@@ -81,8 +80,7 @@ class SearchService {
         this.clearResults(resultsContainer);
         if (trimmedQuery.length < 2) return;
         
-        let results = DataService.searchLocations(trimmedQuery);
-        results = this.filterResultsByRole(results);
+        const results = DataService.searchLocations(trimmedQuery);
 
         if (results.length === 0) {
             this.showNoResults(resultsContainer);
@@ -91,14 +89,6 @@ class SearchService {
 
         this.displayResults(results, resultsContainer);
         resultsContainer.classList.add('has-results');
-    }
-
-    filterResultsByRole(results) {
-        if (AuthService.isDM()) {
-            return results;
-        } else {
-            return results.filter(location => location.known === true);
-        }
     }
 
     displayResults(results, resultsContainer) {

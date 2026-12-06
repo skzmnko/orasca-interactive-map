@@ -1,25 +1,21 @@
 import { iconUrls, typeTranslations } from '../core/constants.js';
 import MapService from './map-service.js';
 import DetailPanelService from './detail-panel-service.js';
-import AuthService from './auth-service.js';
 
 class MarkerService {
     constructor() {
         this.currentIcons = {};
         this.zoomTimeout = null;
-        this.isDM = false;
     }
 
     initializeIcons() {
-        this.isDM = AuthService.isDM();
-        
         Object.keys(iconUrls).forEach(type => {
             this.currentIcons[type] = this.createCustomIcon(type);
         });
         
         DetailPanelService.initialize();
         
-        console.log(`✅ Маркеры инициализированы для роли: ${this.isDM ? 'DM' : 'Player'}`);
+        console.log('✅ Маркеры инициализированы');
     }
 
     createCustomIcon(type) {

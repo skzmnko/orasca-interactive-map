@@ -1,7 +1,5 @@
 import MapService from './map-service.js';
 import DataService from './data-service.js';
-import AuthService from './auth-service.js';
-import LocationVisibilityService from './location-visibility-service.js';
 
 class LayerService {
     constructor() {
@@ -117,27 +115,12 @@ class LayerService {
 
     updateLocationCounters() {
         Object.entries(this.layerControls).forEach(([checkboxId, layerConfig]) => {
-            const types = Array.isArray(layerConfig) ? layerConfig : [layerConfig];
-        
-            let visibleCount;
-            let totalCount = this.getAllLocationsCountForTypes(layerConfig);
-        
-            if (AuthService.isDM()) {
-                visibleCount = DataService.allLocations.filter(location => 
-                    types.includes(location.type)
-                ).length;
-            } else {
-                visibleCount = DataService.allLocations.filter(location => 
-                    types.includes(location.type) && 
-                    LocationVisibilityService.shouldShowLocation(location)
-                ).length;
-            }
-        
-            this.updateCounterDisplay(checkboxId, visibleCount, totalCount);
+            const totalCount = this.getAllLocationsCountForTypes(layerConfig);
+            this.updateCounterDisplay(checkboxId, totalCount);
         });
     }
 
-    updateCounterDisplay(checkboxId, visibleCount, totalCount) {
+    updateCounterDisplay(checkboxId, totalCount) {
         const checkbox = document.getElementById(checkboxId);
         if (!checkbox) return;
 
@@ -155,15 +138,9 @@ class LayerService {
             }
         }
 
-        if (AuthService.isDM()) {
-            counterElement.textContent = `(${totalCount})`;
-            counterElement.style.color = 'var(--mg-text-secondary)';
-            counterElement.title = `Всего ${totalCount} локаций`;
-        } else {
-            counterElement.textContent = `(${visibleCount})`;
-            counterElement.style.color = 'var(--mg-text-accent)';
-            counterElement.title = `Доступно игроку: ${visibleCount} из ${totalCount}`;
-        }
+        counterElement.textContent = `(${totalCount})`;
+        counterElement.style.color = 'var(--mg-text-secondary)';
+        counterElement.title = `Всего ${totalCount} локаций`;
     }
 
     getAllLocationsCountForTypes(layerConfig) {

@@ -230,17 +230,6 @@
     transform: scale(0.98);
 }
 
-/* Status indicators */
-.status-known {
-    color: #4caf50;
-    font-weight: 500;
-}
-
-.status-hidden {
-    color: #ff6b6b;
-    font-weight: 500;
-}
-
 .detail-panel-coords {
     font-family: 'Courier New', monospace;
     font-size: 0.85rem;

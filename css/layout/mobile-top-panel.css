@@ -49,8 +49,7 @@
 .mobile-search-btn,
 .mobile-filter-btn,
 .mobile-dm-tools-btn,
-.mobile-reset-btn,
-.mobile-profile-btn {
+.mobile-reset-btn {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -115,8 +114,7 @@
 .mobile-search-btn svg,
 .mobile-filter-btn svg,
 .mobile-dm-tools-btn svg,
-.mobile-reset-btn svg,
-.mobile-profile-btn svg {
+.mobile-reset-btn svg {
     width: 16px;
     height: 16px;
     stroke: currentColor;
@@ -132,8 +130,7 @@
     .mobile-search-btn,
     .mobile-filter-btn,
     .mobile-dm-tools-btn,
-    .mobile-reset-btn,
-    .mobile-profile-btn {
+    .mobile-reset-btn {
         display: none !important;
     }
 }
@@ -224,8 +221,7 @@
     .mobile-search-btn,
     .mobile-filter-btn,
     .mobile-dm-tools-btn,
-    .mobile-reset-btn,
-    .mobile-profile-btn {
+    .mobile-reset-btn {
         height: 28px;
         width: 28px;
         border-radius: 4px;
@@ -234,8 +230,7 @@
     .mobile-search-btn svg,
     .mobile-filter-btn svg,
     .mobile-dm-tools-btn svg,
-    .mobile-reset-btn svg,
-    .mobile-profile-btn svg {
+    .mobile-reset-btn svg {
         width: 14px;
         height: 14px;
     }
