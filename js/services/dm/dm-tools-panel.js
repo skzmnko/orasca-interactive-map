@@ -1,3 +1,4 @@
+import DataService from '../data-service.js';
 import DMCoordinatePicker from './dm-coordinate-picker.js';
 import DMLocationFactory from './dm-location-factory.js';
 import DMSessionStorage from './dm-session-storage.js';
@@ -19,7 +20,6 @@ class DMToolsPanel {
         this.countDisplay = null;
 
         this.form = null;
-        this.mobileBtn = null;
         this.desktopBtn = null;
 
         this.handleCoordinatePick = this.handleCoordinatePick.bind(this);
@@ -35,7 +35,6 @@ class DMToolsPanel {
         this.createPanel();
         this.setupEventListeners();
         this.renderLocationList();
-        this.checkMobileButton();
         console.log('🛠️ DM Tools Panel initialized');
     }
 
@@ -102,9 +101,8 @@ class DMToolsPanel {
                             </div>
                             <div class="dm-form-group">
                                 <label for="dm-location-region">Region</label>
-                                <select id="dm-location-region">
-                                    <option value="">No region</option>
-                                </select>
+                                <input type="text" id="dm-location-region" list="dm-region-list" placeholder="Region" autocomplete="off">
+                                <datalist id="dm-region-list"></datalist>
                             </div>
                         </div>
 
@@ -116,11 +114,6 @@ class DMToolsPanel {
                         <div class="dm-form-group">
                             <label for="dm-location-image">Image path</label>
                             <input type="text" id="dm-location-image" placeholder="images/locations/example.jpg">
-                        </div>
-
-                        <div class="dm-form-check">
-                            <input type="checkbox" id="dm-location-known">
-                            <label for="dm-location-known">👁️ Known to players</label>
                         </div>
 
                         <button type="submit" class="dm-add-btn">➕ Add location</button>
@@ -144,15 +137,6 @@ class DMToolsPanel {
             </div>
         `;
         document.body.appendChild(this.panelContainer);
-    }
-
-    checkMobileButton() {
-        this.mobileBtn = document.getElementById('mobile-dm-tools-btn');
-        if (this.mobileBtn) {
-            console.log('📱 Mobile DM Tools button found (disabled)');
-        } else {
-            console.warn('⚠️ Mobile DM Tools button not found in DOM');
-        }
     }
 
     setupEventListeners() {
@@ -199,7 +183,7 @@ class DMToolsPanel {
 
     populateSelects() {
         const typeSelect = document.getElementById('dm-location-type');
-        const regionSelect = document.getElementById('dm-location-region');
+        const regionList = document.getElementById('dm-region-list');
 
         if (typeSelect) {
             const types = DMLocationFactory.getTypes();
@@ -211,13 +195,15 @@ class DMToolsPanel {
             });
         }
 
-        if (regionSelect) {
-            const regions = DMLocationFactory.getRegions();
+        if (regionList) {
+            // Suggest the region strings already used in data/*.json
+            const regions = [...new Set(
+                DataService.allLocations.map(l => l.region).filter(Boolean)
+            )].sort((a, b) => a.localeCompare(b, 'ru'));
             regions.forEach(r => {
                 const option = document.createElement('option');
-                option.value = r.value;
-                option.textContent = r.label;
-                regionSelect.appendChild(option);
+                option.value = r;
+                regionList.appendChild(option);
             });
         }
     }
@@ -271,10 +257,9 @@ class DMToolsPanel {
         const nameInput = document.getElementById('dm-location-name');
         const aliasInput = document.getElementById('dm-location-alias');
         const typeSelect = document.getElementById('dm-location-type');
-        const regionSelect = document.getElementById('dm-location-region');
+        const regionInput = document.getElementById('dm-location-region');
         const descriptionTextarea = document.getElementById('dm-location-description');
         const imageInput = document.getElementById('dm-location-image');
-        const knownCheckbox = document.getElementById('dm-location-known');
 
         if (!nameInput || !typeSelect) {
             this.showNotification('❌ Error: form fields not found', 'error');
@@ -285,10 +270,9 @@ class DMToolsPanel {
             name: nameInput.value.trim(),
             alias: aliasInput ? aliasInput.value.trim() : '',
             type: typeSelect.value,
-            region: regionSelect ? regionSelect.value.trim() : '',
+            region: regionInput ? regionInput.value.trim() : '',
             description: descriptionTextarea ? descriptionTextarea.value.trim() : '',
             image: imageInput ? imageInput.value.trim() : '',
-            known: knownCheckbox ? knownCheckbox.checked : false,
             coords: this.selectedCoords
         };
 

@@ -12,13 +12,12 @@ class LocationFactory {
             alias,
             family,
             ruler,
-            owner,
-            known = false
+            owner
         } = data;
 
         const locationId = idGenerator.generateId();
         
-        const imagePath = image || fallbackLocationImage;
+        const imagePath = image || '';
 
         return {
             id: locationId,
@@ -32,7 +31,6 @@ class LocationFactory {
             family: family || '',
             ruler: ruler || '',
             owner: owner || '',
-            known: known,
             createdAt: new Date().toISOString()
         };
     }

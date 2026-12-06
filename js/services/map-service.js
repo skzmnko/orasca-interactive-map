@@ -1,16 +1,55 @@
+import { MAP_WIDTH_MILES } from '../core/constants.js';
+
+const TILES_PATH = 'images/tiles';
+
+// Used when images/tiles/tiles.json is missing (the original 10000 px map).
+// tools/slice_tiles.py writes that file for new maps.
+const DEFAULT_TILE_CONFIG = {
+    width: 10000,
+    height: 10000,
+    tileSize: 512,
+    minZoom: 0,
+    maxZoom: 5,
+    format: 'webp'
+};
+
 class MapService {
     constructor() {
         this.map = null;
         this.bounds = null;
-        this.mapWidth = 10000;
-        this.mapHeight = 10000;
+        this.config = { ...DEFAULT_TILE_CONFIG };
+        this.mapWidth = this.config.width;
+        this.mapHeight = this.config.height;
         this.scaleControl = null;
+    }
+
+    async loadConfig() {
+        let loaded = {};
+        try {
+            const response = await fetch(`${TILES_PATH}/tiles.json`);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            loaded = await response.json();
+        } catch (error) {
+            console.warn('ℹ️ tiles.json not found, using default map size:', error.message);
+        }
+
+        const config = { ...DEFAULT_TILE_CONFIG };
+        ['width', 'height', 'tileSize', 'minZoom', 'maxZoom'].forEach(key => {
+            if (Number.isFinite(loaded[key]) && loaded[key] >= 0) config[key] = loaded[key];
+        });
+        if (typeof loaded.format === 'string') config.format = loaded.format;
+
+        this.config = config;
+        this.mapWidth = config.width;
+        this.mapHeight = config.height;
+        console.log(`🗺️ Map ${config.width}x${config.height}px, zoom ${config.minZoom}-${config.maxZoom}`);
+        return config;
     }
 
     initialize(mapElementId) {
         this.map = L.map(mapElementId, {
-            minZoom: 0,
-            maxZoom: 5,
+            minZoom: this.config.minZoom,
+            maxZoom: this.config.maxZoom,
             zoomSnap: 0.5,
             attributionControl: false,
             preferCanvas: true,
@@ -28,7 +67,7 @@ class MapService {
        
         this.createCustomZoomControl();
         
-        this.map.setView(this.bounds.getCenter(), 2);
+        this.map.setView(this.bounds.getCenter(), this.getInitialZoom());
 
         this.map.on('zoomend', () => {
             this.updateScaleControl();
@@ -82,68 +121,47 @@ class MapService {
 
     updateScaleControl() {
         if (!this.scaleContainer) return;
-        
-        const currentZoom = this.map.getZoom();
-        
-        const scaleConfig = {
-            0: { miles: 1600, width: 100 },
-            1: { miles: 800, width: 100 },
-            2: { miles: 400, width: 100 },
-            3: { miles: 200, width: 100 },
-            4: { miles: 100, width: 100 },
-            5: { miles: 50, width: 100 }
-        };
-        
-        const config = scaleConfig[currentZoom] || scaleConfig[0];
-        const scaleText = `${config.miles} ${config.miles === 1 ? 'миля' : 'миль'}`;
+
+        const maxBarWidth = 100;
+        // Screen pixels per image pixel at the current zoom (1 at maxZoom).
+        const screenPerImagePx = Math.pow(2, this.map.getZoom() - this.config.maxZoom);
+        const milesPerScreenPx = (MAP_WIDTH_MILES / this.mapWidth) / screenPerImagePx;
+
+        const miles = this.niceNumber(maxBarWidth * milesPerScreenPx);
+        const barWidth = Math.round(miles / milesPerScreenPx);
+        const scaleText = `${miles} ${miles === 1 ? 'миля' : 'миль'}`;
         
         this.scaleContainer.innerHTML = `
             <div style="display: flex; align-items: center; gap: 8px;">
                 <div style="display: flex; flex-direction: column; align-items: center;">
-                    <div style="width: ${config.width}px; height: 4px; background: #000000; border: 1px solid #000000;"></div>
+                    <div style="width: ${barWidth}px; height: 4px; background: #000000; border: 1px solid #000000;"></div>
                     <div style="color: #000000; font-size: 10px; margin-top: 2px; font-weight: bold;">${scaleText}</div>
                 </div>
             </div>
         `;
     }
 
+    // Largest "round" value (1, 2 or 5 x 10^n) that is not above the given one.
+    niceNumber(value) {
+        if (value <= 1) return 1;
+        const magnitude = Math.pow(10, Math.floor(Math.log10(value)));
+        const normalized = value / magnitude;
+        const step = normalized >= 5 ? 5 : normalized >= 2 ? 2 : 1;
+        return step * magnitude;
+    }
+
     addTileLayer() {
-        const tileLayer = L.tileLayer('images/tiles/{z}/{x}/{y}.{ext}', {
-            minZoom: 0,
-            maxZoom: 5,
+        const { minZoom, maxZoom, tileSize, format } = this.config;
+
+        return L.tileLayer(`${TILES_PATH}/{z}/{x}/{y}.${format}`, {
+            minZoom,
+            maxZoom,
             noWrap: true,
             bounds: this.bounds,
-            tileSize: 512,
+            tileSize,
             attribution: '',
-            errorTileUrl: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
-            
-            ext: (function() {
-                const canvas = document.createElement('canvas');
-                return canvas.toDataURL('image/webp').indexOf('data:image/webp') === 0 ? 'webp' : 'png';
-            })(),
-            
-            getTileUrl: function(coords) {
-                const y = (1 << coords.z) - coords.y - 1;
-                return L.Util.template(this._url, L.extend({
-                    x: coords.x,
-                    y: y,
-                    z: coords.z,
-                    ext: this.options.ext,
-                    s: this._getSubdomain(coords)
-                }, this.options));
-            }
+            errorTileUrl: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
         }).addTo(this.map);
-
-        tileLayer.on('tileload', function(e) {
-            const tile = e.tile;
-            const src = tile.src;
-            if (src.includes('/tiles/0/0/0.')) {
-                tile.setAttribute('fetchpriority', 'high');
-                tile.setAttribute('loading', 'eager');
-            }
-        });
-
-        return tileLayer;
     }
 
     percentToLatLng(percentCoords) {
@@ -156,13 +174,17 @@ class MapService {
         return this.map.unproject([x_px, y_px], this.map.getMaxZoom());
     }
 
+    getInitialZoom() {
+        return Math.min(2, this.config.maxZoom);
+    }
+
     resetView() {
         if (this.map && this.bounds) {
-            this.map.setView(this.bounds.getCenter(), 2);
+            this.map.setView(this.bounds.getCenter(), this.getInitialZoom());
         }
     }
 
-    flyTo(latLng, zoom = 2) {
+    flyTo(latLng, zoom = this.getInitialZoom()) {
         if (this.map) {
             this.map.flyTo(latLng, zoom);
         }

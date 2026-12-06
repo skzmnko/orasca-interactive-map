@@ -40,6 +40,7 @@ class Application {
     async initializeApp() {
         await waitForLeaflet();
 
+        await MapService.loadConfig();
         MapService.initialize('map');
         console.log('✅ The map has been initialized');
 
@@ -79,6 +80,8 @@ class Application {
 
         LayerService.hideGeographicLayers();
 
+        this.setupEditMode();
+
         setTimeout(() => {
             LayerService.updateLocationCounters();
         }, 100);
@@ -87,6 +90,22 @@ class Application {
         window.layerService = LayerService;
         window.dataService = DataService;
         window.detailPanelService = DetailPanelService;
+    }
+
+    // Authoring tools are available at <site>/?edit (desktop only).
+    // The code is loaded on demand, so regular visitors never download it.
+    async setupEditMode() {
+        const isEditMode = new URLSearchParams(window.location.search).has('edit');
+        if (!isEditMode || this.isMobile) return;
+
+        try {
+            const { default: DMToolsPanel } = await import('./services/dm/dm-tools-panel.js');
+            DMToolsPanel.initialize();
+            window.dmToolsPanel = DMToolsPanel;
+            console.log('🛠️ Edit mode: DM tools initialized');
+        } catch (error) {
+            console.error('❌ Failed to load DM tools:', error);
+        }
     }
 }
 

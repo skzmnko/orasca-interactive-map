@@ -15,29 +15,6 @@ class DMLocationFactory {
             { value: 'secrets', label: 'Secrets' },
             { value: 'inns', label: 'Inns' }
         ];
-
-        this.availableRegions = [
-            { value: 'ambria', label: 'Ambria' },
-            { value: 'arnuir', label: 'Arnuir' },
-            { value: 'aros', label: 'Aros' },
-            { value: 'austrea', label: 'Austrea' },
-            { value: 'bescay', label: 'Bescay' },
-            { value: 'dalianleague', label: 'Dalian League' },
-            { value: 'eldinholds', label: 'Eldin Holds' },
-            { value: 'elreddh', label: 'Elreddh' },
-            { value: 'ellyria', label: 'Ellyria' },
-            { value: 'gaincarn', label: 'Gaincarn' },
-            { value: 'ironkingdom', label: 'Iron Kingdom' },
-            { value: 'islands', label: 'Islands' },
-            { value: 'legacy', label: 'Legacy' },
-            { value: 'legions', label: 'Legions' },
-            { value: 'morvein', label: 'Morvein' },
-            { value: 'olessia', label: 'Olessia' },
-            { value: 'picarno', label: 'Picarno' },
-            { value: 'shadowmarches', label: 'Shadow Marches' },
-            { value: 'stornveil', label: 'Stornveil' },
-            { value: 'talgar', label: 'Talgar' }
-        ];
     }
 
     createLocationFromObject(data) {
@@ -48,7 +25,6 @@ class DMLocationFactory {
             region = '',
             description = '',
             image = '',
-            known = false,
             coords
         } = data;
 
@@ -83,7 +59,6 @@ class DMLocationFactory {
             region: region.trim(),
             description: description.trim(),
             image: imagePath,
-            known: known,
             createdAt: new Date().toISOString()
         };
     }
@@ -95,7 +70,6 @@ class DMLocationFactory {
         const region = formData.get('dm-location-region')?.trim() || '';
         const description = formData.get('dm-location-description')?.trim() || '';
         const image = formData.get('dm-location-image')?.trim() || '';
-        const known = formData.get('dm-location-known') === 'on';
         const coordsStr = formData.get('dm-location-coords')?.trim() || '';
 
         let coords = null;
@@ -118,17 +92,12 @@ class DMLocationFactory {
             region,
             description,
             image,
-            known,
             coords
         });
     }
 
     getTypes() {
         return this.availableTypes;
-    }
-
-    getRegions() {
-        return this.availableRegions;
     }
 
     validateLocation(location) {

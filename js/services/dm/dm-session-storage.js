@@ -99,10 +99,6 @@ class DMSessionStorage {
                 exported.image = location.image;
             }
 
-            if (location.known === true) {
-                exported.known = true;
-            }
-
             return exported;
         });
 

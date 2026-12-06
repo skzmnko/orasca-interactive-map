@@ -31,3 +31,7 @@ export const iconUrls = {
     ruins: "images/icons/ruins.png",
     shrines: "images/icons/shrines.png"
 };
+
+// Real-world distance across the full width of the map image, in miles.
+// Used by the scale bar. Change it if the map covers a different distance.
+export const MAP_WIDTH_MILES = 5000;

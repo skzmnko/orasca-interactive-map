@@ -48,7 +48,6 @@
 /* Mobile action buttons - common styles */
 .mobile-search-btn,
 .mobile-filter-btn,
-.mobile-dm-tools-btn,
 .mobile-reset-btn {
     display: flex;
     align-items: center;
@@ -95,25 +94,8 @@
     box-shadow: var(--mg-glow);
 }
 
-/* DM Tools button - disabled state */
-.mobile-dm-tools-btn {
-    opacity: 0.4;
-    cursor: not-allowed;
-    pointer-events: none;
-    filter: grayscale(0.6);
-}
-
-.mobile-dm-tools-btn:hover {
-    background: var(--mg-bg-secondary);
-    border-color: var(--mg-border);
-    color: var(--mg-text-secondary);
-    box-shadow: none;
-    transform: none;
-}
-
 .mobile-search-btn svg,
 .mobile-filter-btn svg,
-.mobile-dm-tools-btn svg,
 .mobile-reset-btn svg {
     width: 16px;
     height: 16px;
@@ -129,8 +111,7 @@
 @media (min-width: 769px) {
     .mobile-search-btn,
     .mobile-filter-btn,
-    .mobile-dm-tools-btn,
-    .mobile-reset-btn {
+        .mobile-reset-btn {
         display: none !important;
     }
 }
@@ -220,8 +201,7 @@
 
     .mobile-search-btn,
     .mobile-filter-btn,
-    .mobile-dm-tools-btn,
-    .mobile-reset-btn {
+        .mobile-reset-btn {
         height: 28px;
         width: 28px;
         border-radius: 4px;
@@ -229,8 +209,7 @@
 
     .mobile-search-btn svg,
     .mobile-filter-btn svg,
-    .mobile-dm-tools-btn svg,
-    .mobile-reset-btn svg {
+        .mobile-reset-btn svg {
         width: 14px;
         height: 14px;
     }
