@@ -5,19 +5,35 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Orasca Interactive Map</title>
 
+    <link rel="preload" href="fonts/cinzel-semibold.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="css/vendor/leaflet.css" as="style">
     <link rel="preload" href="css/style.css" as="style">
 
+    <link rel="stylesheet" href="css/fonts.css">
+    <link rel="stylesheet" href="css/splash.css">
     <link rel="stylesheet" href="css/vendor/leaflet.css">
     <link rel="stylesheet" href="css/style.css">
 
     <link rel="icon" href="data:,">
 </head>
 <body>
-    
+    <!-- Start screen: painted first, the map loads behind it -->
+    <div id="splash" class="splash" role="dialog" aria-modal="true" aria-labelledby="splash-title">
+        <div class="splash-content">
+            <p class="splash-eyebrow">Interactive Map</p>
+            <h1 id="splash-title" class="splash-title">World of Orasca</h1>
+            <div class="splash-divider"></div>
+            <button id="splash-enter" class="splash-enter" type="button" disabled>
+                <span class="splash-enter-label">Enter the world</span>
+            </button>
+            <p id="splash-status" class="splash-status" role="status" aria-live="polite"></p>
+            <noscript><p class="splash-status splash-error" style="opacity:1">Для работы карты нужен JavaScript.</p></noscript>
+        </div>
+    </div>
+
     <div class="map-background"></div>
     
-    <div id="map"></div>
+    <div id="map" tabindex="-1"></div>
 
     <div class="mobile-top-panel" id="mobile-top-panel">
         <div class="mobile-panel-title">World of Orasca</div>
@@ -124,6 +140,21 @@
         </div>
     </div>
 
+    <script>
+        // Failsafe: if the app script never starts (blocked or failed to load),
+        // do not leave a dead button on the start screen.
+        setTimeout(function () {
+            var splash = document.getElementById('splash');
+            if (!splash || splash.dataset.started) return;
+            var button = document.getElementById('splash-enter');
+            var status = document.getElementById('splash-status');
+            button.disabled = false;
+            button.querySelector('.splash-enter-label').textContent = 'Обновить страницу';
+            button.onclick = function () { window.location.reload(); };
+            status.textContent = 'Не удалось загрузить карту. Проверьте соединение.';
+            status.className = 'splash-status splash-error';
+        }, 15000);
+    </script>
     <script src="js/vendor/leaflet.js" defer></script>
     <script type="module" src="js/main.js" defer></script>
 

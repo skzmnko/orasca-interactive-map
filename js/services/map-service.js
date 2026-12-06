@@ -61,7 +61,7 @@ class MapService {
         const northEast = this.map.unproject([this.mapWidth, 0], this.map.getMaxZoom());
         this.bounds = new L.LatLngBounds(southWest, northEast);
 
-        this.addTileLayer();
+        this.tileLayer = this.addTileLayer();
         
         this.createScaleControl();
        
@@ -148,6 +148,17 @@ class MapService {
         const normalized = value / magnitude;
         const step = normalized >= 5 ? 5 : normalized >= 2 ? 2 : 1;
         return step * magnitude;
+    }
+
+    // Resolves when the tiles of the first view are loaded (or after the timeout)
+    whenTilesReady(timeoutMs = 4000) {
+        return new Promise((resolve) => {
+            const timer = setTimeout(resolve, timeoutMs);
+            this.tileLayer.once('load', () => {
+                clearTimeout(timer);
+                resolve();
+            });
+        });
     }
 
     addTileLayer() {
