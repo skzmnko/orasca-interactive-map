@@ -12,7 +12,6 @@ class DMLocationFactory {
             { value: 'caves', label: 'Caves' },
             { value: 'shrines', label: 'Shrines' },
             { value: 'poi', label: 'Points of Interest' },
-            { value: 'secrets', label: 'Secrets' },
             { value: 'inns', label: 'Inns' }
         ];
     }
@@ -24,7 +23,6 @@ class DMLocationFactory {
             type,
             region = '',
             description = '',
-            image = '',
             coords
         } = data;
 
@@ -48,7 +46,6 @@ class DMLocationFactory {
 
         const locationId = idGenerator.generateId();
         const roundedCoords = coords.map(c => Number(c.toFixed(2)));
-        const imagePath = image.trim() || 'images/locations/example.jpg';
 
         return {
             id: locationId,
@@ -58,7 +55,6 @@ class DMLocationFactory {
             coords: roundedCoords,
             region: region.trim(),
             description: description.trim(),
-            image: imagePath,
             createdAt: new Date().toISOString()
         };
     }
@@ -69,7 +65,6 @@ class DMLocationFactory {
         const type = formData.get('dm-location-type');
         const region = formData.get('dm-location-region')?.trim() || '';
         const description = formData.get('dm-location-description')?.trim() || '';
-        const image = formData.get('dm-location-image')?.trim() || '';
         const coordsStr = formData.get('dm-location-coords')?.trim() || '';
 
         let coords = null;
@@ -91,7 +86,6 @@ class DMLocationFactory {
             type,
             region,
             description,
-            image,
             coords
         });
     }

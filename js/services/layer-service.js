@@ -10,7 +10,7 @@ class LayerService {
             'settlements-layer': ['settlements', 'farms'],
             'ruins-layer': 'ruins',
             'dungeons-layer': ['dungeons', 'caves'],
-            'secrets-layer': 'secrets',
+            'inns-layer': 'inns',
             'forts-layer': 'forts',
             'shrines-layer': 'shrines',
             'poi-layer': 'poi'
@@ -20,7 +20,7 @@ class LayerService {
 
     initializeLayers() {
         const layerTypes = [
-            'cities', 'feyspires', 'settlements', 'farms', 'ruins', 'dungeons', 'tombs', 'caves', 'secrets', 
+            'cities', 'feyspires', 'settlements', 'farms', 'inns', 'ruins', 'dungeons', 'tombs', 'caves',
             'forts', 'shrines', 'poi'
         ];
 

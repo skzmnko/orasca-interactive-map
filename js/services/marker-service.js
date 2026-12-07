@@ -1,4 +1,4 @@
-import { iconUrls, typeTranslations } from '../core/constants.js';
+import { iconUrls, typeNames } from '../core/constants.js';
 import MapService from './map-service.js';
 import DetailPanelService from './detail-panel-service.js';
 
@@ -43,20 +43,6 @@ class MarkerService {
     }
 
     getTypeDisplayName(type) {
-        const typeNames = {
-            cities: 'Город',
-            feyspires: 'Фейский Шпиль',
-            settlements: 'Поселение',
-            farms: 'Ферма',
-            ruins: 'Руины',
-            dungeons: 'Подземелье',
-            caves: 'Пещера',
-            secrets: 'Секрет',
-            forts: 'Форт',
-            shrines: 'Храм',
-            poi: 'Точка интереса',
-            enclaves: 'Анклав'
-        };
         return typeNames[type] || type;
     }
 

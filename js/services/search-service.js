@@ -1,7 +1,7 @@
 import DataService from './data-service.js';
+import DetailPanelService from './detail-panel-service.js';
 import MapService from './map-service.js';
 import LayerService from './layer-service.js';
-import { typeTranslations } from '../core/constants.js';
 
 class SearchService {
     constructor() {
@@ -118,7 +118,10 @@ class SearchService {
             `;
         }
         
-        resultElement.addEventListener('click', () => {
+        resultElement.addEventListener('click', (e) => {
+            // Otherwise the click reaches `document` and the detail panel's
+            // "click outside" handler closes the panel that was just opened
+            e.stopPropagation();
             this.selectLocation(location);
         });
         
@@ -152,7 +155,7 @@ class SearchService {
 
         if (location.marker && location.latLng) {
             MapService.flyTo(location.latLng, 5);
-            location.marker.openPopup();
+            DetailPanelService.showLocation(location);
             this.clearSearch();
             this.clearResults(this.searchResults);
             this.clearResults(this.mobileSearchResults);

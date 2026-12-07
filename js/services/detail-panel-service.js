@@ -1,3 +1,5 @@
+import { typeNames } from '../core/constants.js';
+
 class DetailPanelService {
     constructor() {
         this.panel = null;
@@ -93,10 +95,7 @@ class DetailPanelService {
         let rulerOwnerValue = null;
         let rulerOwnerLabel = null;
         
-        if (location.ruler && location.ruler.trim() !== '') {
-            rulerOwnerValue = location.ruler;
-            rulerOwnerLabel = 'Правитель';
-        } else if (location.owner && location.owner.trim() !== '') {
+        if (location.owner && location.owner.trim() !== '') {
             rulerOwnerValue = location.owner;
             rulerOwnerLabel = 'Владелец';
         } else if (location.family && location.family.trim() !== '') {
@@ -203,20 +202,6 @@ class DetailPanelService {
     }
 
     getTypeDisplayName(type) {
-        const typeNames = {
-            cities: 'Город',
-            feyspires: 'Фейский шпиль',
-            settlements: 'Поселение',
-            farms: 'Ферма',
-            ruins: 'Руины',
-            dungeons: 'Подземелье',
-            caves: 'Пещера',
-            secrets: 'Секрет',
-            forts: 'Форт',
-            shrines: 'Святилище',
-            poi: 'Точка интереса',
-            enclaves: 'Анклав Драконьего Дома',
-        };
         return typeNames[type] || type;
     }
 

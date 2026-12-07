@@ -13,7 +13,7 @@ class DataService {
         try {
             const dataFiles = [
                 'data/forts.json',
-                'data/secrets.json',
+                'data/inns.json',
                 'data/settlements.json',
                 'data/cities.json',
                 'data/feyspires.json',

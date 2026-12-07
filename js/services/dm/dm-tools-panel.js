@@ -111,11 +111,6 @@ class DMToolsPanel {
                             <textarea id="dm-location-description" rows="3" placeholder="Location description..."></textarea>
                         </div>
 
-                        <div class="dm-form-group">
-                            <label for="dm-location-image">Image path</label>
-                            <input type="text" id="dm-location-image" placeholder="images/locations/example.jpg">
-                        </div>
-
                         <button type="submit" class="dm-add-btn">➕ Add location</button>
                     </form>
                 </div>
@@ -259,7 +254,6 @@ class DMToolsPanel {
         const typeSelect = document.getElementById('dm-location-type');
         const regionInput = document.getElementById('dm-location-region');
         const descriptionTextarea = document.getElementById('dm-location-description');
-        const imageInput = document.getElementById('dm-location-image');
 
         if (!nameInput || !typeSelect) {
             this.showNotification('❌ Error: form fields not found', 'error');
@@ -272,7 +266,6 @@ class DMToolsPanel {
             type: typeSelect.value,
             region: regionInput ? regionInput.value.trim() : '',
             description: descriptionTextarea ? descriptionTextarea.value.trim() : '',
-            image: imageInput ? imageInput.value.trim() : '',
             coords: this.selectedCoords
         };
 

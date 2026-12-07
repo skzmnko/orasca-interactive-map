@@ -95,10 +95,6 @@ class DMSessionStorage {
                 exported.description = location.description;
             }
 
-            if (location.image && location.image.trim() !== '' && location.image !== 'images/locations/example.jpg') {
-                exported.image = location.image;
-            }
-
             return exported;
         });
 

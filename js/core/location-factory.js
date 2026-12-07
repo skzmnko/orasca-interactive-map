@@ -8,17 +8,13 @@ class LocationFactory {
             coords,
             region,
             description,
-            image,
             alias,
             family,
-            ruler,
             owner
         } = data;
 
         const locationId = idGenerator.generateId();
         
-        const imagePath = image || '';
-
         return {
             id: locationId,
             name,
@@ -26,10 +22,8 @@ class LocationFactory {
             coords,
             region,
             description,
-            image: imagePath,
             alias: alias || '',
             family: family || '',
-            ruler: ruler || '',
             owner: owner || '',
             createdAt: new Date().toISOString()
         };

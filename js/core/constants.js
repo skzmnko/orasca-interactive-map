@@ -1,19 +1,17 @@
-export const typeTranslations = {
-    cities: "Города",
-    feyspires: "Замки эльфов",
-    forts: "Форты",
-    castles: "Замки",
-    fortresses: "Крепости",
-    inns: "Таверны",
-    settlements: "Поселения",
-    farms: "Фермы",
-    feyspires: "Поселения",
-    dungeons: "Подземелья",
-    tombs: "Склепы",
-    caves: "Пещеры",
-    poi: "Место",
+// Name of a single location type (detail panel, icon alt text)
+export const typeNames = {
+    cities: "Город",
+    feyspires: "Фейский шпиль",
+    settlements: "Поселение",
+    farms: "Ферма",
+    inns: "Таверна",
     ruins: "Руины",
-    shrines: "Храмы"
+    dungeons: "Подземелье",
+    caves: "Пещера",
+    forts: "Форт",
+    shrines: "Святилище",
+    poi: "Точка интереса",
+    enclaves: "Анклав Драконьего Дома"
 };
 
 export const iconUrls = {
@@ -21,9 +19,9 @@ export const iconUrls = {
     feyspires: "images/icons/feyspires.png",
     forts: "images/icons/forts.png",
     castles: "images/icons/castles.png",
-    secrets: "images/icons/secrets.png", 
     settlements: "images/icons/settlements.png",
     farms: "images/icons/farms.png",
+    inns: "images/icons/inns.png",
     dungeons: "images/icons/dungeons.png",
     tombs: "images/icons/tombs.png",
     caves: "images/icons/caves.png",
