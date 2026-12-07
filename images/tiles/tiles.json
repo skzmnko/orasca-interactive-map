@@ -1,0 +1,8 @@
+{
+  "width": 12288,
+  "height": 12288,
+  "tileSize": 512,
+  "minZoom": 0,
+  "maxZoom": 5,
+  "format": "webp"
+}

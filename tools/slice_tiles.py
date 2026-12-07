@@ -18,7 +18,7 @@ Usage:
 
 Zoom levels: the highest level (maxZoom) is the image at 100 %, every lower
 level is half the size of the previous one. maxZoom is chosen automatically
-so that level 0 fits into a single tile (12888 px with 512 px tiles -> 5).
+so that level 0 fits into a single tile (12288 px with 512 px tiles -> 5).
 Edge tiles are padded to the full tile size (transparent by default).
 """
 import argparse
