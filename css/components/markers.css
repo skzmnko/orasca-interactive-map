@@ -5,18 +5,31 @@
     border: none !important;
 }
 
+/* The marker element is 0x0 (see MarkerService.createCustomIcon): the image is
+   centred on it and sized by --marker-size, which MarkerService sets on #map
+   when the zoom changes. */
 .custom-icon img {
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.7));
-    transition: all 0.3s ease;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--marker-size, 32px);
+    height: var(--marker-size, 32px);
+    transform: translate(-50%, -50%);
+    object-fit: contain;
     border-radius: 2px;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.7));
+    transition: width 0.2s ease, height 0.2s ease, filter 0.3s ease, transform 0.3s ease;
+}
+
+.custom-icon:hover {
+    z-index: 10000 !important;
 }
 
 .custom-icon:hover img {
     filter: 
         drop-shadow(0 4px 8px rgba(0, 0, 0, 0.8))
         drop-shadow(0 0 12px var(--mg-accent-light));
-    transform: scale(1.15);
-    z-index: 1000;
+    transform: translate(-50%, -50%) scale(1.15);
 }
 
 /* Map Controls */

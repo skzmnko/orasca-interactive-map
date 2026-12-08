@@ -29,7 +29,12 @@ class SplashService {
         this.element.dataset.started = '1';
         this.button.onclick = null;
 
-        this.button.addEventListener('click', () => this.requestEnter());
+        this.button.addEventListener('click', (event) => {
+            // Do not let the click reach `document`: the detail panel would take it
+            // for a click outside and close a location opened by a shared link
+            event.stopPropagation();
+            this.requestEnter();
+        });
         // The button is the only interactive element: keep the focus on it
         this.element.addEventListener('keydown', (event) => {
             if (event.key === 'Tab') {

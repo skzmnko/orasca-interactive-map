@@ -62,6 +62,13 @@
     transform: scale(1.1);
 }
 
+.detail-panel-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.detail-panel-share,
 .detail-panel-close {
     background: none;
     border: none;
@@ -74,6 +81,11 @@
     line-height: 1;
 }
 
+.detail-panel-share {
+    font-size: 1.1rem;
+}
+
+.detail-panel-share:hover,
 .detail-panel-close:hover {
     color: var(--mg-text-primary);
     background: var(--mg-hover);

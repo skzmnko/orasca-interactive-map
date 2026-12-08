@@ -150,9 +150,13 @@ class MapService {
         return step * magnitude;
     }
 
-    // Resolves when the tiles of the first view are loaded (or after the timeout)
+    // Resolves when the tiles of the current view are loaded (or after the timeout)
     whenTilesReady(timeoutMs = 4000) {
         return new Promise((resolve) => {
+            if (!this.tileLayer.isLoading()) {
+                resolve();
+                return;
+            }
             const timer = setTimeout(resolve, timeoutMs);
             this.tileLayer.once('load', () => {
                 clearTimeout(timer);

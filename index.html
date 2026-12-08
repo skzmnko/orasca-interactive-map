@@ -6,13 +6,56 @@
     <title>Orasca Interactive Map</title>
 
     <link rel="preload" href="fonts/cinzel-semibold.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="css/vendor/leaflet.css" as="style">
-    <link rel="preload" href="css/style.css" as="style">
 
+    <!-- Everything the app needs is requested at once instead of one step after another.
+         Keep these lists in sync with js/ and with the file list in js/services/data-service.js
+         (python tools/check_data.py reports a mismatch). -->
+    <link rel="preload" href="js/vendor/leaflet.js" as="script" fetchpriority="high">
+    <link rel="modulepreload" href="js/main.js">
+    <link rel="modulepreload" href="js/core/constants.js">
+    <link rel="modulepreload" href="js/core/id-generator.js">
+    <link rel="modulepreload" href="js/core/location-factory.js">
+    <link rel="modulepreload" href="js/services/data-service.js">
+    <link rel="modulepreload" href="js/services/map-service.js">
+    <link rel="modulepreload" href="js/services/layer-service.js">
+    <link rel="modulepreload" href="js/services/marker-service.js">
+    <link rel="modulepreload" href="js/services/detail-panel-service.js">
+    <link rel="modulepreload" href="js/services/search-service.js">
+    <link rel="modulepreload" href="js/services/ui-service.js">
+    <link rel="modulepreload" href="js/services/splash-service.js">
+    <link rel="modulepreload" href="js/services/url-state-service.js">
+    <link rel="preload" href="images/tiles/tiles.json" as="fetch" crossorigin>
+    <!-- Middle column of the first view (zoom 2): the map shows it as soon as it starts.
+         Applies to the current 12288 px map; check_data.py verifies that the files exist. -->
+    <link rel="preload" href="images/tiles/2/1/0.webp" as="image">
+    <link rel="preload" href="images/tiles/2/1/1.webp" as="image">
+    <link rel="preload" href="images/tiles/2/1/2.webp" as="image">
+    <link rel="preload" href="data/forts.json" as="fetch" crossorigin>
+    <link rel="preload" href="data/inns.json" as="fetch" crossorigin>
+    <link rel="preload" href="data/settlements.json" as="fetch" crossorigin>
+    <link rel="preload" href="data/cities.json" as="fetch" crossorigin>
+    <link rel="preload" href="data/feyspires.json" as="fetch" crossorigin>
+    <link rel="preload" href="data/dungeons.json" as="fetch" crossorigin>
+    <link rel="preload" href="data/poi.json" as="fetch" crossorigin>
+    <link rel="preload" href="data/ruins.json" as="fetch" crossorigin>
+    <link rel="preload" href="data/shrines.json" as="fetch" crossorigin>
+
+    <!-- Start screen first, then the rest. The list replaces the old css/style.css @import chain. -->
     <link rel="stylesheet" href="css/fonts.css">
     <link rel="stylesheet" href="css/splash.css">
     <link rel="stylesheet" href="css/vendor/leaflet.css">
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout/control-panel.css">
+    <link rel="stylesheet" href="css/layout/detail-panel.css">
+    <link rel="stylesheet" href="css/layout/mobile-top-panel.css">
+    <link rel="stylesheet" href="css/components/search.css">
+    <link rel="stylesheet" href="css/components/layers.css">
+    <link rel="stylesheet" href="css/components/buttons.css">
+    <link rel="stylesheet" href="css/components/markers.css">
+    <link rel="stylesheet" href="css/components/scrollbars.css">
+    <link rel="stylesheet" href="css/responsive/media-queries.css">
+    <!-- css/components/dm-tools.css is loaded only in ?edit mode -->
 
     <link rel="icon" href="data:,">
 </head>
@@ -155,7 +198,7 @@
             status.className = 'splash-status splash-error';
         }, 15000);
     </script>
-    <script src="js/vendor/leaflet.js" defer></script>
+    <script src="js/vendor/leaflet.js" defer fetchpriority="high"></script>
     <script type="module" src="js/main.js" defer></script>
 
 </body>

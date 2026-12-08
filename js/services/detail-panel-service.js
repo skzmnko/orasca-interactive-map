@@ -7,6 +7,7 @@ class DetailPanelService {
         this.isOpen = false;
         this.currentLocation = null;
         this.descriptionExpanded = false;
+        this.changeListeners = [];
     }
 
     initialize() {
@@ -25,7 +26,10 @@ class DetailPanelService {
         this.panel.innerHTML = `
             <div class="detail-panel-header">
                 <h3>📜 Информация о локации</h3>
-                <button class="detail-panel-close" title="Закрыть панель">✕</button>
+                <div class="detail-panel-actions">
+                    <button class="detail-panel-share" title="Скопировать ссылку на локацию" aria-label="Скопировать ссылку на локацию">🔗</button>
+                    <button class="detail-panel-close" title="Закрыть панель">✕</button>
+                </div>
             </div>
             <div class="detail-panel-content">
                 <div class="detail-panel-loading">Выберите локацию для просмотра деталей</div>
@@ -71,6 +75,16 @@ class DetailPanelService {
         this.renderLocationDetails(location);
         
         console.log(`📖 Showing details for: ${location.name}`);
+        this.emitChange();
+    }
+
+    // callback(location | null) is called when a location is opened or the panel is closed
+    onChange(callback) {
+        this.changeListeners.push(callback);
+    }
+
+    emitChange() {
+        this.changeListeners.forEach(callback => callback(this.currentLocation));
     }
 
     renderLocationDetails(location) {
@@ -222,6 +236,7 @@ class DetailPanelService {
         
         this.currentLocation = null;
         console.log('📖 Detail panel closed');
+        this.emitChange();
     }
 
     toggle() {

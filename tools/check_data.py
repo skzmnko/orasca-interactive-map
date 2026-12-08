@@ -9,11 +9,13 @@ broken JSON, missing name/type/coords, coordinates outside 0..100, a type
 that has no icon or no map layer (the location would silently not appear).
 
 Warnings do not stop anything: duplicate names, several locations on the
-same point.
+same point, and speed hints that no longer match the code (a data file that
+is not preloaded in index.html, a module missing from <link rel="modulepreload">).
 
 Only the Python standard library is needed.
 """
 import json
+import os
 import re
 import sys
 from collections import defaultdict
@@ -38,6 +40,46 @@ def load_known_types():
     layer_block = re.search(r"const layerTypes\s*=\s*\[(.*?)\]", layers, re.S)
     layer_types = set(re.findall(r"'(\w+)'", layer_block.group(1))) if layer_block else set()
     return icons, icon_files, layer_types
+
+
+def check_loading_lists(warn, fail, data_files):
+    """data-service.js, index.html preload hints and data/ must agree."""
+    service = (ROOT / "js/services/data-service.js").read_text(encoding="utf-8")
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    loaded = set(re.findall(r"'data/([\w.-]+\.json)'", service))
+    on_disk = {p.name for p in data_files}
+
+    for name in sorted(loaded - on_disk):
+        fail(f"js/services/data-service.js загружает data/{name}, но такого файла нет")
+    for name in sorted(on_disk - loaded):
+        warn(f"data/{name} не загружается сайтом (нет в списке js/services/data-service.js)")
+
+    preloaded = set(re.findall(r'rel="preload" href="data/([\w.-]+\.json)"', html))
+    for name in sorted(loaded - preloaded):
+        warn(f"data/{name} не предзагружается: добавьте <link rel=\"preload\" ... as=\"fetch\"> в index.html")
+    for name in sorted(preloaded - loaded):
+        warn(f"index.html предзагружает data/{name}, а сайт его не использует")
+
+    # every module reachable from js/main.js should be modulepreload-ed
+    seen, queue = [], ["js/main.js"]
+    while queue:
+        current = queue.pop(0)
+        if current in seen:
+            continue
+        seen.append(current)
+        source = (ROOT / current).read_text(encoding="utf-8")
+        for rel in re.findall(r"^\s*import\s+(?:[^'\"]*?from\s+)?'(\.[^']+)'", source, re.M):
+            queue.append(os.path.normpath(os.path.join(os.path.dirname(current), rel)).replace(os.sep, "/"))
+    hinted = set(re.findall(r'rel="modulepreload" href="([^"]+)"', html))
+    for module in seen:
+        if module not in hinted:
+            warn(f"{module} нет в <link rel=\"modulepreload\"> в index.html (сайт будет загружаться медленнее)")
+    for module in sorted(hinted - set(seen)):
+        warn(f"index.html предзагружает {module}, а main.js его не использует")
+
+    for tile in re.findall(r'rel="preload" href="(images/tiles/[^"]+\.webp)"', html):
+        if not (ROOT / tile).exists():
+            warn(f"предзагружаемого тайла {tile} нет (после перенарезки карты обновите эти строки в index.html)")
 
 
 def main():
@@ -98,6 +140,8 @@ def main():
     for point, who in points.items():
         if len(who) > 1:
             warnings.append(f"одна точка {list(point)}: {', '.join(map(str, who))}")
+
+    check_loading_lists(warnings.append, errors.append, files)
 
     print(f"Локаций: {len(locations)} в {len(files)} файлах")
     print("По типам: " + ", ".join(f"{k} {v}" for k, v in sorted(types_seen.items(), key=lambda kv: -kv[1])))

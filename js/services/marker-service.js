@@ -4,13 +4,12 @@ import DetailPanelService from './detail-panel-service.js';
 
 class MarkerService {
     constructor() {
-        this.currentIcons = {};
-        this.zoomTimeout = null;
+        this.icons = {};
     }
 
     initializeIcons() {
         Object.keys(iconUrls).forEach(type => {
-            this.currentIcons[type] = this.createCustomIcon(type);
+            this.icons[type] = this.createCustomIcon(type);
         });
         
         DetailPanelService.initialize();
@@ -18,27 +17,16 @@ class MarkerService {
         console.log('✅ Маркеры инициализированы');
     }
 
+    // The icon has no size of its own: the image is sized by the CSS variable
+    // --marker-size (see css/components/markers.css), so changing the zoom
+    // never has to rebuild the markers.
     createCustomIcon(type) {
-        const currentZoom = MapService.getCurrentZoom();
-        let baseSize;
-        
-        if (currentZoom <= 0) baseSize = 16;
-        else if (currentZoom === 1) baseSize = 20;
-        else if (currentZoom === 2) baseSize = 24;
-        else if (currentZoom === 3) baseSize = 28;
-        else baseSize = 32;
-
         const typeDisplayName = this.getTypeDisplayName(type);
         
         return L.divIcon({
             className: `custom-icon custom-icon-${type}`,
-            html: `<img src="${iconUrls[type]}" alt="${typeDisplayName}" 
-                   style="width:${baseSize}px; height:${baseSize}px; 
-                          object-fit:contain; 
-                          filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));">`,
-            iconSize: [baseSize, baseSize],
-            iconAnchor: [baseSize/2, baseSize/2],
-            popupAnchor: [0, -baseSize/2]
+            html: `<img src="${iconUrls[type]}" alt="${typeDisplayName}" draggable="false">`,
+            iconSize: [0, 0]
         });
     }
 
@@ -51,7 +39,7 @@ class MarkerService {
             const latLng = MapService.percentToLatLng(location.coords);
             
             const marker = L.marker(latLng, {
-                icon: this.currentIcons[location.type]
+                icon: this.icons[location.type]
             }).addTo(targetLayer);
             
             location.marker = marker;
@@ -71,33 +59,21 @@ class MarkerService {
         }
     }
 
-    updateMarkersSize(locations) {
-        const currentZoom = MapService.getCurrentZoom();
-        
-        Object.keys(iconUrls).forEach(type => {
-            const newIcon = this.createCustomIcon(type);
-            
-            if (!this.currentIcons[type] || 
-                this.currentIcons[type].options.iconSize[0] !== newIcon.options.iconSize[0]) {
-                
-                this.currentIcons[type] = newIcon;
-                
-                locations.forEach(location => {
-                    if (location.marker && location.type === type) {
-                        location.marker.setIcon(newIcon);
-                    }
-                });
-            }
-        });
+    // 16 px at zoom 0, +4 px per zoom level, 32 px from zoom 4 on
+    sizeForZoom(zoom) {
+        return Math.round(Math.min(32, Math.max(16, 16 + 4 * zoom)));
     }
 
-    setupZoomListener(locations) {
-        MapService.onZoomEnd(() => {
-            clearTimeout(this.zoomTimeout);
-            this.zoomTimeout = setTimeout(() => {
-                this.updateMarkersSize(locations);
-            }, 50);
-        });
+    applyMarkerSize() {
+        const mapElement = document.getElementById('map');
+        if (!mapElement) return;
+        const size = this.sizeForZoom(MapService.getCurrentZoom());
+        mapElement.style.setProperty('--marker-size', `${size}px`);
+    }
+
+    setupZoomListener() {
+        this.applyMarkerSize();
+        MapService.onZoomEnd(() => this.applyMarkerSize());
     }
 }
 
