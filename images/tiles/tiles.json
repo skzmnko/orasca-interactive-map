@@ -4,5 +4,6 @@
   "tileSize": 512,
   "minZoom": 0,
   "maxZoom": 5,
-  "format": "webp"
+  "format": "webp",
+  "version": "d2f8f98c"
 }

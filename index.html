@@ -25,11 +25,12 @@
     <link rel="modulepreload" href="js/services/splash-service.js">
     <link rel="modulepreload" href="js/services/url-state-service.js">
     <link rel="preload" href="images/tiles/tiles.json" as="fetch" crossorigin>
-    <!-- Middle column of the first view (zoom 2): the map shows it as soon as it starts.
-         Applies to the current 12288 px map; check_data.py verifies that the files exist. -->
-    <link rel="preload" href="images/tiles/2/1/0.webp" as="image">
-    <link rel="preload" href="images/tiles/2/1/1.webp" as="image">
-    <link rel="preload" href="images/tiles/2/1/2.webp" as="image">
+    <!-- Tiles of the first view. Rewritten by tools/slice_tiles.py (also by --stamp), do not edit. -->
+    <!-- tiles-preload:start (written by tools/slice_tiles.py, do not edit) -->
+    <link rel="preload" href="images/tiles/2/1/0.webp?v=d2f8f98c" as="image">
+    <link rel="preload" href="images/tiles/2/1/1.webp?v=d2f8f98c" as="image">
+    <link rel="preload" href="images/tiles/2/1/2.webp?v=d2f8f98c" as="image">
+    <!-- tiles-preload:end -->
     <link rel="preload" href="data/forts.json" as="fetch" crossorigin>
     <link rel="preload" href="data/inns.json" as="fetch" crossorigin>
     <link rel="preload" href="data/settlements.json" as="fetch" crossorigin>

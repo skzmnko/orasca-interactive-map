@@ -77,9 +77,34 @@ def check_loading_lists(warn, fail, data_files):
     for module in sorted(hinted - set(seen)):
         warn(f"index.html предзагружает {module}, а main.js его не использует")
 
-    for tile in re.findall(r'rel="preload" href="(images/tiles/[^"]+\.webp)"', html):
-        if not (ROOT / tile).exists():
-            warn(f"предзагружаемого тайла {tile} нет (после перенарезки карты обновите эти строки в index.html)")
+    check_tiles(warn, html)
+
+
+def check_tiles(warn, html):
+    """tiles.json version and the tile preload block in index.html."""
+    config_path = ROOT / "images/tiles/tiles.json"
+    if not config_path.exists():
+        return
+    try:
+        version = json.loads(config_path.read_text(encoding="utf-8")).get("version")
+    except json.JSONDecodeError:
+        warn("images/tiles/tiles.json: некорректный JSON")
+        return
+    fix = "выполните python tools/slice_tiles.py --stamp"
+    if not version:
+        warn(f"в images/tiles/tiles.json нет version: тайлы кэшируются на год без версии, {fix}")
+        return
+
+    block = re.search(r"<!-- tiles-preload:start.*?-->(.*?)<!-- tiles-preload:end -->", html, re.S)
+    if not block:
+        warn("в index.html нет блока <!-- tiles-preload:start --> ... <!-- tiles-preload:end -->")
+        return
+    for url in re.findall(r'href="([^"]+)"', block.group(1)):
+        path, _, query = url.partition("?")
+        if not (ROOT / path).exists():
+            warn(f"предзагружаемого тайла {path} нет, {fix}")
+        elif query != f"v={version}":
+            warn(f"предзагрузка {url} не совпадает с версией {version} из tiles.json, {fix}")
 
 
 def main():

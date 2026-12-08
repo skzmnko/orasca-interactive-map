@@ -1,1 +1,26 @@
+# Cache rules. Read by Cloudflare Pages and Netlify (GitHub Pages ignores this file).
+# The rules below must not overlap: when a URL matches several rules the host
+# merges their headers, and two different Cache-Control values would clash.
+# Everything not listed here (index.html, js/, css/) is checked for changes on
+# every visit, so a deploy shows up at once.
 
+# Map tiles. Their address contains ?v=<version> (from images/tiles/tiles.json),
+# so a re-sliced map gets new addresses and the old ones may be cached for a year.
+/images/tiles/:z/:x/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Says which tile version to ask for: always check it.
+/images/tiles/tiles.json
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Fonts never change.
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Icons change rarely; after an update they show up within a day.
+/images/icons/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# Locations are edited often: a change reaches players within a minute.
+/data/*
+  Cache-Control: public, max-age=60, must-revalidate

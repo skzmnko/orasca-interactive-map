@@ -38,6 +38,8 @@ class MapService {
             if (Number.isFinite(loaded[key]) && loaded[key] >= 0) config[key] = loaded[key];
         });
         if (typeof loaded.format === 'string') config.format = loaded.format;
+        // Changes whenever the tiles change (tools/slice_tiles.py), see addTileLayer()
+        if (typeof loaded.version === 'string' && /^[\w.-]+$/.test(loaded.version)) config.version = loaded.version;
 
         this.config = config;
         this.mapWidth = config.width;
@@ -54,12 +56,17 @@ class MapService {
             attributionControl: false,
             preferCanvas: true,
             crs: L.CRS.Simple,
-            zoomControl: false
+            zoomControl: false,
+            maxBoundsViscosity: 0.85
         });
 
         const southWest = this.map.unproject([0, this.mapHeight], this.map.getMaxZoom());
         const northEast = this.map.unproject([this.mapWidth, 0], this.map.getMaxZoom());
         this.bounds = new L.LatLngBounds(southWest, northEast);
+
+        // Keep the view near the map: 10 % of free space around it, so the map
+        // can be dragged out from under the side panels but not lost in the void
+        this.map.setMaxBounds(this.bounds.pad(0.1));
 
         this.tileLayer = this.addTileLayer();
         
@@ -166,14 +173,20 @@ class MapService {
     }
 
     addTileLayer() {
-        const { minZoom, maxZoom, tileSize, format } = this.config;
+        const { minZoom, maxZoom, tileSize, format, version } = this.config;
 
-        return L.tileLayer(`${TILES_PATH}/{z}/{x}/{y}.${format}`, {
+        // ?v=<version> gives new tiles a new address, so the host may cache them
+        // for a year (see _headers) and nobody keeps seeing the old ones
+        const query = version ? `?v=${version}` : '';
+
+        return L.tileLayer(`${TILES_PATH}/{z}/{x}/{y}.${format}${query}`, {
             minZoom,
             maxZoom,
             noWrap: true,
             bounds: this.bounds,
             tileSize,
+            keepBuffer: 4,
+            updateWhenZooming: false,
             attribution: '',
             errorTileUrl: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
         }).addTo(this.map);
