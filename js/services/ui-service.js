@@ -45,14 +45,15 @@ class UIService {
                 }
                 console.log('📱 Mobile: Panel is hidden by default (slide up)');
             } else {
-                this.isPanelOpen = true;
-                this.panelContainer.classList.remove('hidden');
+                this.isPanelOpen = false;
+                this.panelContainer.classList.add('hidden');
                 if (this.panelOpenBtn) {
                     this.panelOpenBtn.classList.add('visible');
                 }
                 if (this.panelHeader) {
                     this.panelHeader.style.display = 'flex';
                 }
+                console.log('💻 Desktop: Panel is hidden by default');
             }
         }
         
@@ -93,8 +94,8 @@ class UIService {
                     }
                     console.log('📱 Switched to mobile: Panel hidden (slide up)');
                 } else {
-                    this.isPanelOpen = true;
-                    this.panelContainer.classList.remove('hidden');
+                    this.isPanelOpen = false;
+                    this.panelContainer.classList.add('hidden');
                     this.panelContainer.classList.remove('mobile-open');
                     if (this.panelHeader) {
                         this.panelHeader.style.display = 'flex';
@@ -108,7 +109,7 @@ class UIService {
                     if (SearchService) {
                         SearchService.closeMobileSearch();
                     }
-                    console.log('💻 Switched to desktop: Panel shown');
+                    console.log('💻 Switched to desktop: Panel hidden');
                 }
             }
         });
