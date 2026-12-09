@@ -4,6 +4,8 @@
 // The map is built behind it. The button can be pressed at any time: if the
 // map is not ready yet, the screen waits and opens as soon as it is.
 
+import { AshEffect, BurnEffect, prefersReducedMotion } from './splash-effects.js';
+
 class SplashService {
     constructor() {
         this.element = null;
@@ -14,6 +16,8 @@ class SplashService {
         this.failed = false;
         this.entering = false;
         this.dismissed = false;
+        this.ash = null;
+        this.burn = null;
     }
 
     initialize() {
@@ -46,6 +50,12 @@ class SplashService {
         this.button.disabled = false;
         this.button.focus({ preventScroll: true });
         this.setStatus('Загрузка карты…');
+
+        // Falling ash (skipped for people who asked the system for less motion)
+        if (!prefersReducedMotion()) {
+            this.ash = new AshEffect(this.element);
+            this.ash.start();
+        }
     }
 
     // Remove the screen at once (used in ?edit mode)
@@ -97,8 +107,16 @@ class SplashService {
         const element = this.element;
         this.element = null;
 
-        element.classList.add('splash-hide');
         element.setAttribute('aria-hidden', 'true');
+
+        // Hand the keyboard over to the map
+        const map = document.getElementById('map');
+        if (map) map.focus({ preventScroll: true });
+
+        if (!prefersReducedMotion() && this.burnAway(element)) return;
+
+        this.ash?.destroy();
+        element.classList.add('splash-hide');
 
         // Remove from the DOM after the fade-out
         let removed = false;
@@ -111,10 +129,26 @@ class SplashService {
             if (event.target === element && event.propertyName === 'opacity') remove();
         });
         setTimeout(remove, 700);
+    }
 
-        // Hand the keyboard over to the map
-        const map = document.getElementById('map');
-        if (map) map.focus({ preventScroll: true });
+    // The screen burns away from the button. Returns false if the effect cannot
+    // run (then the caller falls back to a plain fade-out).
+    burnAway(element) {
+        try {
+            const rect = this.button.getBoundingClientRect();
+            const origin = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+            this.burn = new BurnEffect(element, origin, () => {
+                this.ash?.destroy();
+                element.remove();
+            });
+            this.burn.start();
+            return true;
+        } catch (error) {
+            console.warn('Burn effect failed, using fade-out:', error);
+            this.burn?.cancel();
+            this.burn = null;
+            return false;
+        }
     }
 
     setStatus(text, isError = false) {
