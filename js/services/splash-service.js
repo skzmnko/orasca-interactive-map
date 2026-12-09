@@ -113,8 +113,18 @@ class SplashService {
         const map = document.getElementById('map');
         if (map) map.focus({ preventScroll: true });
 
-        if (!prefersReducedMotion() && this.burnAway(element)) return;
+        if (prefersReducedMotion()) {
+            this.fadeOut(element);
+        } else {
+            // The screen stays as it is until the fire has really started;
+            // if it cannot start, fade out instead
+            this.burnAway(element).then(started => {
+                if (!started) this.fadeOut(element);
+            });
+        }
+    }
 
+    fadeOut(element) {
         this.ash?.destroy();
         element.classList.add('splash-hide');
 
@@ -131,9 +141,9 @@ class SplashService {
         setTimeout(remove, 700);
     }
 
-    // The screen burns away from the button. Returns false if the effect cannot
-    // run (then the caller falls back to a plain fade-out).
-    burnAway(element) {
+    // The screen burns away from the button. Resolves to false if the effect
+    // cannot run (then the caller falls back to a plain fade-out).
+    async burnAway(element) {
         try {
             const rect = this.button.getBoundingClientRect();
             const origin = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
@@ -141,8 +151,7 @@ class SplashService {
                 this.ash?.destroy();
                 element.remove();
             });
-            this.burn.start();
-            return true;
+            return await this.burn.start();
         } catch (error) {
             console.warn('Burn effect failed, using fade-out:', error);
             this.burn?.cancel();

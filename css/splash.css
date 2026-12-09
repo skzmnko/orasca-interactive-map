@@ -28,7 +28,7 @@
     transition: opacity 0.5s ease, visibility 0s linear 0.5s;
 }
 
-/* The screen is burning: no clicks, no fade (the mask is animated by JS) */
+/* The screen is burning: no clicks, no fade (the clip-path is animated by JS) */
 .splash.splash-burning {
     pointer-events: none;
     transition: none;

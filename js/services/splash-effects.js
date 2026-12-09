@@ -1,4 +1,4 @@
-// Visual effects of the start screen. No libraries: plain canvas + CSS mask.
+// Visual effects of the start screen. No libraries: plain canvas + SVG clip-path.
 //
 //   AshEffect  - drifting ash and a few sparks on the start screen.
 //   BurnEffect - the screen burns away from the button outwards.
@@ -6,9 +6,12 @@
 // How the burn works: the screen is split into a coarse grid. Every cell gets a
 // "burn time" = distance from the button + noise, so the front is ragged. Each
 // frame the grid is turned into
-//   1) an alpha mask for the splash element (burnt cells become transparent), and
+//   1) a clip-path for the splash element (an SVG path of the cells that have
+//      not burnt yet - geometry only, nothing to decode, so it behaves the same
+//      on every phone), and
 //   2) a glowing edge (ember / scorch / smoke) drawn on a canvas above the splash.
-// The grid is small (~240 cells wide), so a frame costs well under a millisecond.
+// The glow is opaque right where the clip edge runs, so the stepped edge of the
+// clip is never seen. The grid is small (~240 cells wide), so a frame is cheap.
 
 const TAU = Math.PI * 2;
 
@@ -183,7 +186,7 @@ export class AshEffect {
 // Burning away
 // ---------------------------------------------------------------------------
 
-const GRID_COLUMNS = 240;     // mask resolution; the browser smooths it when scaling
+const GRID_COLUMNS = 240;     // resolution of the fire (glow); the clip uses every 2nd cell
 const EDGE_WIDTH = 0.085;     // width of the glowing band, in units of progress
 const SCORCH_WIDTH = 0.05;    // darkening just in front of the fire
 const MAX_SPARKS = 160;
@@ -195,6 +198,7 @@ export class BurnEffect {
         this.onDone = onDone;
         this.sparks = [];
         this.frame = 0;
+        this.cancelled = false;
         this.startTime = 0;
         this.duration = 2600;
         this.noise = makeNoise(Math.floor(Math.random() * 1e9));
@@ -204,6 +208,9 @@ export class BurnEffect {
         this.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         this.cols = GRID_COLUMNS;
         this.rows = Math.max(2, Math.round(GRID_COLUMNS * this.height / this.width));
+        this.clipStep = 2;
+        this.clipCols = Math.ceil(this.cols / this.clipStep);
+        this.clipRows = Math.ceil(this.rows / this.clipStep);
 
         this.buildBurnTimes(origin);
         this.createCanvases();
@@ -252,13 +259,7 @@ export class BurnEffect {
     }
 
     createCanvases() {
-        // Low-resolution canvases: the mask and the glow
-        this.maskCanvas = document.createElement('canvas');
-        this.maskCanvas.width = this.cols;
-        this.maskCanvas.height = this.rows;
-        this.maskCtx = this.maskCanvas.getContext('2d');
-        this.maskImage = this.maskCtx.createImageData(this.cols, this.rows);
-
+        // Low-resolution canvas for the glow
         this.glowCanvas = document.createElement('canvas');
         this.glowCanvas.width = this.cols;
         this.glowCanvas.height = this.rows;
@@ -273,25 +274,58 @@ export class BurnEffect {
         this.fxCanvas.height = Math.round(this.height * this.dpr);
         this.fxCtx = this.fxCanvas.getContext('2d');
         document.body.appendChild(this.fxCanvas);
+
+        // The clip-path of the splash: an SVG path in grid units, scaled to the
+        // element's box (objectBoundingBox) by the transform
+        const ns = 'http://www.w3.org/2000/svg';
+        this.clipSvg = document.createElementNS(ns, 'svg');
+        this.clipSvg.setAttribute('width', '0');
+        this.clipSvg.setAttribute('height', '0');
+        this.clipSvg.setAttribute('aria-hidden', 'true');
+        this.clipSvg.style.cssText = 'position:absolute;width:0;height:0;pointer-events:none';
+        const clip = document.createElementNS(ns, 'clipPath');
+        clip.setAttribute('id', 'splash-burn-clip');
+        clip.setAttribute('clipPathUnits', 'objectBoundingBox');
+        this.clipPath = document.createElementNS(ns, 'path');
+        this.clipPath.setAttribute('transform', `scale(${1 / this.clipCols} ${1 / this.clipRows})`);
+        clip.appendChild(this.clipPath);
+        this.clipSvg.appendChild(clip);
+        document.body.appendChild(this.clipSvg);
     }
 
+    // Returns true when the fire has started, false if it cannot run here (the
+    // caller then fades the screen out instead).
     start() {
         this.element.classList.add('splash-burning');
-        this.render(0);                         // opaque mask before the first paint
+        this.render(0);
+
+        // Make sure the browser really applies the clip-path (else the screen
+        // would stay whole under the fire)
+        const applied = getComputedStyle(this.element).clipPath;
+        if (!applied || applied === 'none') {
+            this.cancel();
+            return false;
+        }
+
         this.startTime = performance.now();
         this.frame = requestAnimationFrame(this.tick);
+        return true;
     }
 
     cancel() {
+        this.cancelled = true;
         cancelAnimationFrame(this.frame);
+        this.element.classList.remove('splash-burning');
         this.cleanup();
     }
 
     cleanup() {
         if (this.fxCanvas) this.fxCanvas.remove();
+        if (this.clipSvg) this.clipSvg.remove();
         this.fxCanvas = null;
-        this.element.style.webkitMaskImage = '';
-        this.element.style.maskImage = '';
+        this.clipSvg = null;
+        this.element.style.clipPath = '';
+        this.element.style.webkitClipPath = '';
     }
 
     tick(now) {
@@ -313,16 +347,11 @@ export class BurnEffect {
 
     render(progress) {
         const { times, cols } = this;
-        const mask = this.maskImage.data;
         const glow = this.glowImage.data;
 
         for (let i = 0; i < times.length; i++) {
             const d = progress - times[i];       // > 0: the fire has passed here
             const p = i * 4;
-
-            // Mask: the splash is visible where the fire has not arrived yet
-            mask[p] = mask[p + 1] = mask[p + 2] = 255;
-            mask[p + 3] = d > 0 ? 0 : 255;
 
             let r = 0, g = 0, b = 0, a = 0;
             if (d > 0 && d < EDGE_WIDTH) {
@@ -352,9 +381,8 @@ export class BurnEffect {
             }
         }
 
-        this.maskCtx.putImageData(this.maskImage, 0, 0);
         this.glowCtx.putImageData(this.glowImage, 0, 0);
-        this.applyMask();
+        this.updateClip(progress);
 
         const ctx = this.fxCtx;
         ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -367,15 +395,31 @@ export class BurnEffect {
         ctx.filter = 'none';
     }
 
-    applyMask() {
-        const url = `url(${this.maskCanvas.toDataURL()})`;
+    // The splash is visible where the fire has not arrived yet: one rectangle
+    // per run of unburnt cells in every row of the (coarser) clip grid.
+    updateClip(progress) {
+        const { times, cols, rows, clipStep: step } = this;
+        let path = '';
+        for (let cy = 0; cy < this.clipRows; cy++) {
+            const row = Math.min(rows - 1, cy * step) * cols;
+            let runStart = -1;
+            for (let cx = 0; cx <= this.clipCols; cx++) {
+                const visible = cx < this.clipCols
+                    && progress - times[row + Math.min(cols - 1, cx * step)] <= 0;
+                if (visible && runStart < 0) {
+                    runStart = cx;
+                } else if (!visible && runStart >= 0) {
+                    path += `M${runStart} ${cy}h${cx - runStart}v1h${runStart - cx}z`;
+                    runStart = -1;
+                }
+            }
+        }
+        // "M0 0" is an empty shape: everything is clipped away
+        this.clipPath.setAttribute('d', path || 'M0 0');
+
         const style = this.element.style;
-        style.webkitMaskImage = url;
-        style.maskImage = url;
-        style.webkitMaskSize = '100% 100%';
-        style.maskSize = '100% 100%';
-        style.webkitMaskRepeat = 'no-repeat';
-        style.maskRepeat = 'no-repeat';
+        style.clipPath = 'url(#splash-burn-clip)';
+        style.webkitClipPath = 'url(#splash-burn-clip)';
     }
 
     addSpark(cx, cy) {
