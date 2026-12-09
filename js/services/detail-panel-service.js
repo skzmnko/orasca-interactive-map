@@ -11,7 +11,7 @@ class DetailPanelService {
     initialize() {
         this.createPanel();
         this.bindEvents();
-        console.log('✅ Detail panel initialized');
+        console.log('Detail panel initialized');
     }
 
     createPanel() {
@@ -23,7 +23,7 @@ class DetailPanelService {
         
         this.panel.innerHTML = `
             <div class="detail-panel-header">
-                <h3>📜 Информация о локации</h3>
+                <h3>Информация о локации</h3>
                 <div class="detail-panel-actions">
                     <button class="detail-panel-share" title="Скопировать ссылку на локацию" aria-label="Скопировать ссылку на локацию">🔗</button>
                     <button class="detail-panel-close" title="Закрыть панель">✕</button>
@@ -59,7 +59,7 @@ class DetailPanelService {
 
     showLocation(location) {
         if (!location) {
-            console.warn('⚠️ No location provided');
+            console.warn('No location provided');
             return;
         }
         
@@ -72,7 +72,7 @@ class DetailPanelService {
         
         this.renderLocationDetails(location);
         
-        console.log(`📖 Showing details for: ${location.name}`);
+        console.log(`Showing details for: ${location.name}`);
         this.emitChange();
     }
 
@@ -220,7 +220,7 @@ class DetailPanelService {
         }
         
         this.currentLocation = null;
-        console.log('📖 Detail panel closed');
+        console.log('Detail panel closed');
         this.emitChange();
     }
 
