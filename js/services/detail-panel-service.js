@@ -1,5 +1,3 @@
-import { typeNames } from '../core/constants.js';
-
 class DetailPanelService {
     constructor() {
         this.panel = null;
@@ -104,8 +102,6 @@ class DetailPanelService {
                 .join('\n')
             : '';
         
-        const showType = location.type !== 'poi';
-        
         let rulerOwnerValue = null;
         let rulerOwnerLabel = null;
         
@@ -121,13 +117,6 @@ class DetailPanelService {
             <div class="detail-panel-item detail-panel-item-player">
                 <div class="detail-panel-name">${this.escapeHtml(location.name)}</div>
                 ${location.alias ? `<div class="detail-panel-alias">${this.escapeHtml(location.alias)}</div>` : ''}
-                
-                ${showType ? `
-                <div class="detail-panel-section detail-panel-section-inline">
-                    <span class="detail-panel-label">Тип</span>
-                    <span class="detail-panel-value-inline">${this.getTypeDisplayName(location.type)}</span>
-                </div>
-                ` : ''}
                 
                 ${location.region ? `
                 <div class="detail-panel-section detail-panel-section-inline">
@@ -213,10 +202,6 @@ class DetailPanelService {
         const div = document.createElement('div');
         div.textContent = text;
         return div.innerHTML;
-    }
-
-    getTypeDisplayName(type) {
-        return typeNames[type] || type;
     }
 
     close() {
